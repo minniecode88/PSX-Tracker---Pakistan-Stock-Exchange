@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSX Tracker - Pakistan Stock Exchange</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #01411C; /* Pakistan green */
+            --secondary: #FFFFFF; /* White */
+            --accent: #004FB8; /* Blue accent */
+            --gain: #0ECB81;
+            --loss: #F6465D;
+            --background: #F5F5F7;
+            --card-bg: #FFFFFF;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-primary);
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to right, var(--primary), #00632C);
+            color: var(--secondary);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .logo span {
+            margin-left: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .header-actions i {
+            font-size: 1.2rem;
+        }
+
+        .market-status {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-value {
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .gain {
+            color: var(--gain);
+        }
+
+        .loss {
+            color: var(--loss);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 16px;
+        }
+
+        .section-title {
+            margin: 16px 0 12px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-all {
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        /* Watchlist */
+        .watchlist {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .watchlist-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .watchlist-title {
+            font-weight: 600;
+        }
+
+        .stock-list {
+            list-style: none;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stock-item:last-child {
+            border-bottom: none;
+        }
+
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stock-name {
+            font-weight: 500;
+        }
+
+        .stock-symbol {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .stock-price {
+            text-align: right;
+        }
+
+        .current-price {
+            font-weight: 600;
+        }
+
+        .price-change {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .price-change i {
+            margin-right: 2px;
+            font-size: 0.7rem;
+        }
+
+        /* Index Cards */
+        .index-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .index-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .index-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .index-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .action-btn i {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .action-name {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        /* News Section */
+        .news-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .news-item {
+            display: flex;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .news-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-source {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .news-headline {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .news-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .news-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background-color: #eee;
+            margin-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.8rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+        }
+
+        /* Responsive Adjustments */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            
+            body {
+                background-color: #eaeaea;
+                padding: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>PSX Tracker</span>
+                </div>
+                <div class="header-actions">
+                    <i class="fas fa-search"></i>
+                    <i class="fas fa-bell"></i>
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="market-status">
+                <div class="status-item">
+                    <div>KSE 100</div>
+                    <div class="status-value">42,891.23 <span class="gain">+432.10 (1.02%)</span></div>
+                </div>
+                <div class="status-item">
+                    <div>Status</div>
+                    <div class="status-value">Open</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="section-title">
+                <span>My Watchlist</span>
+                <a href="#" class="view-all">Edit</a>
+            </div>
+            
+            <div class="watchlist">
+                <ul class="stock-list">
+                    <li class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-name">Oil & Gas Dev.</div>
+                            <div class="stock-symbol">OGDC</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="current-price">₨ 136.25</div>
+                            <div class="price-change gain"><i class="fas fa-caret-up"></i> 2.35 (1.75%)</div>
+                        </div>
+                    </li>
+                    <li class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-name">Hub Power Co.</div>
+                            <div class="stock-symbol">HUBC</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="current-price">₨ 87.90</div>
+                            <div class="price-change loss"><i class="fas fa-caret-down"></i> 1.20 (1.35%)</div>
+                        </div>
+                    </li>
+                    <li class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-name">United Bank Ltd.</div>
+                            <div class="stock-symbol">UBL</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="current-price">₨ 198.45</div>
+                            <div class="price-change gain"><i class="fas fa-caret-up"></i> 3.75 (1.92%)</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="section-title">
+                <span>Market Indices</span>
+            </div>
+            
+            <div class="index-cards">
+                <div class="index-card">
+                    <div class="index-name">KSE 100 Index</div>
+                    <div class="index-value">42,891.23</div>
+                    <div class="price-change gain"><i class="fas fa-caret-up"></i> 432.10 (1.02%)</div>
+                </div>
+                <div class="index-card">
+                    <div class="index-name">KSE 30 Index</div>
+                    <div class="index-value">17,325.67</div>
+                    <div class="price-change gain"><i class="fas fa-caret-up"></i> 198.45 (1.16%)</div>
+                </div>
+                <div class="index-card">
+                    <div class="index-name">KSE All Share</div>
+                    <div class="index-value">29,876.54</div>
+                    <div class="price-change loss"><i class="fas fa-caret-down"></i> 87.65 (0.29%)</div>
+                </div>
+                <div class="index-card">
+                    <div class="index-name">PSX-KMI 30</div>
+                    <div class="index-value">73,421.98</div>
+                    <div class="price-change gain"><i class="fas fa-caret-up"></i> 521.33 (0.72%)</div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>Quick Actions</span>
+            </div>
+            
+            <div class="quick-actions">
+                <a href="#" class="action-btn">
+                    <i class="fas fa-chart-pie"></i>
+                    <div class="action-name">Portfolio</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-exchange-alt"></i>
+                    <div class="action-name">Trade</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-filter"></i>
+                    <div class="action-name">Screener</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-moon"></i>
+                    <div class="action-name">Shariah</div>
+                </a>
+            </div>
+
+            <div class="section-title">
+                <span>Market News</span>
+                <a href="#" class="view-all">View All</a>
+            </div>
+            
+            <div class="news-card">
+                <div class="news-item">
+                    <div class="news-content">
+                        <div class="news-source">Business Recorder • 2h ago</div>
+                        <div class="news-headline">OGDC announces major oil discovery in Karak</div>
+                        <div class="news-time">10:45 AM • Today</div>
+                    </div>
+                    <div class="news-image">Image</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-content">
+                        <div class="news-source">Dawn • 4h ago</div>
+                        <div class="news-headline">State Bank keeps policy rate unchanged at 7%</div>
+                        <div class="news-time">9:30 AM • Today</div>
+                    </div>
+                    <div class="news-image">Image</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-content">
+                        <div class="news-source">Profit • 6h ago</div>
+                        <div class="news-headline">Textile exports surge 28% year-on-year</div>
+                        <div class="news-time">Yesterday</div>
+                    </div>
+                    <div class="news-image">Image</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span class="nav-label">Markets</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-newspaper"></i>
+                <span class="nav-label">News</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-portrait"></i>
+                <span class="nav-label">Portfolio</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-bars"></i>
+                <span class="nav-label">More</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Simple interactive functionality for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate real-time price updates
+            setInterval(() => {
+                const prices = document.querySelectorAll('.current-price');
+                const changes = document.querySelectorAll('.price-change');
+                
+                prices.forEach(price => {
+                    const current = parseFloat(price.innerText.replace('₨ ', ''));
+                    const change = (Math.random() - 0.5) * 2;
+                    const newPrice = current + change;
+                    price.innerText = '₨ ' + newPrice.toFixed(2);
+                });
+                
+                changes.forEach(change => {
+                    const value = (Math.random() - 0.5) * 4;
+                    const isPositive = value >= 0;
+                    const icon = isPositive ? '<i class="fas fa-caret-up"></i>' : '<i class="fas fa-caret-down"></i>';
+                    const className = isPositive ? 'gain' : 'loss';
+                    
+                    change.innerHTML = `${icon} ${Math.abs(value).toFixed(2)} (${Math.abs(value/100).toFixed(2)}%)`;
+                    change.className = 'price-change ' + className;
+                });
+            }, 5000);
+            
+            // Add click handlers to stock items
+            const stockItems = document.querySelectorAll('.stock-item');
+            stockItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const symbol = item.querySelector('.stock-symbol').innerText;
+                    alert(`Showing details for ${symbol}`);
+                    // In a real app, this would navigate to the stock detail page
+                });
+            });
+        });
+    </script>
+</body>
+</html>
